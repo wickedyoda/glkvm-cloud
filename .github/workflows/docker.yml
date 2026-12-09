@@ -2,7 +2,8 @@ name: Build and publish image
 
 # Validates the tree, cross-compiles both router architectures, smoke-tests the
 # resulting image and only then publishes it to GitHub Packages. Every push to
-# main runs it, including the nightly upstream syncs.
+# main runs it, including the nightly upstream syncs; pull requests run the same
+# build and smoke test but stop before publishing.
 #
 # The Dockerfile expects prebuilt binaries (dist/rttys-linux-<arch>) because the
 # Go binary embeds the built web UI (ui/embed.go: //go:embed all:dist), so the
@@ -11,6 +12,7 @@ name: Build and publish image
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -116,6 +118,7 @@ jobs:
           echo "tagging ${IMAGE}:latest and ${IMAGE}:${short}"
 
       - name: Log in to GitHub Packages
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -123,6 +126,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push
+        if: github.event_name != 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -145,5 +149,5 @@ jobs:
             echo "### Image"
             echo "- repository: \`${{ env.IMAGE }}\`"
             echo "- architectures: linux/amd64, linux/arm64"
-            echo "- tags: \`latest\`, \`$(git rev-parse --short HEAD)\`"
+            echo "- published: ${{ github.event_name != 'pull_request' }}"
           } >> "$GITHUB_STEP_SUMMARY"
