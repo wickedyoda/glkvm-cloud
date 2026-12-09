@@ -388,11 +388,13 @@ jobs:
           # The image runs as 65532; a database directory the runner created is
           # owned by 1001, so take the same step a deployment takes.
           sudo chown -R 65532:65532 /tmp/glkvm-db
-          printf 'password: smoketest\nlegacy-token-access: false\naddr-user: :18080\n' > /tmp/rttys.conf
+          # Drive it the way a deployment does: environment in, config rendered
+          # by the entrypoint that ships in the image.
           docker run -d --name smoke \
-            -v /tmp/rttys.conf:/etc/rttys.conf:ro \
             -v /tmp/glkvm-db:/home/database:rw \
-            -e RTTYS_CONF=/etc/rttys.conf \
+            -e RTTYS_PASS=smoketest \
+            -e RTTYS_LEGACY_TOKEN_ACCESS=false \
+            -e RTTYS_WEBUI_PORT=18080 \
             -p 127.0.0.1:18080:18080 glkvm-smoke:ci
           code=000
           for _ in $(seq 1 30); do
@@ -407,6 +409,12 @@ jobs:
           fi
           echo "image booted and served the web UI over HTTPS (200)"
 
+          if ! docker exec smoke grep -q '^addr-user: :18080$' /home/rttys.conf; then
+            echo "::error::the entrypoint did not render /home/rttys.conf from the environment"
+            docker exec smoke cat /home/rttys.conf || true
+            exit 1
+          fi
+
           user="$(docker inspect -f '{{.Config.User}}' smoke)"
           if [ "${user}" != "65532:65532" ]; then
             echo "::error::the image is not configured to run unprivileged (Config.User=${user})"
@@ -420,11 +428,10 @@ jobs:
           # The default listener is :443, which only works because the binary
           # carries CAP_NET_BIND_SERVICE. Prove that here rather than assuming.
           docker rm -f smoke443 >/dev/null 2>&1 || true
-          printf 'password: smoketest\nlegacy-token-access: false\naddr-user: :443\n' > /tmp/rttys443.conf
           docker run -d --name smoke443 \
-            -v /tmp/rttys443.conf:/etc/rttys.conf:ro \
             -v /tmp/glkvm-db:/home/database:rw \
-            -e RTTYS_CONF=/etc/rttys.conf \
+            -e RTTYS_PASS=smoketest \
+            -e RTTYS_LEGACY_TOKEN_ACCESS=false \
             -p 127.0.0.1:18443:443 glkvm-smoke:ci
           code=000
           for _ in $(seq 1 30); do
