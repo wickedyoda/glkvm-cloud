@@ -385,6 +385,9 @@ jobs:
           docker buildx build --platform linux/amd64 --load -t glkvm-smoke:ci .
           mkdir -p /tmp/glkvm-db
           cp -r docker-compose/database/. /tmp/glkvm-db/
+          # The image runs as 65532; a database directory the runner created is
+          # owned by 1001, so take the same step a deployment takes.
+          chown -R 65532:65532 /tmp/glkvm-db
           printf 'password: smoketest\nlegacy-token-access: false\naddr-user: :18080\n' > /tmp/rttys.conf
           docker run -d --name smoke \
             -v /tmp/rttys.conf:/etc/rttys.conf:ro \
@@ -403,6 +406,38 @@ jobs:
             exit 1
           fi
           echo "image booted and served the web UI over HTTPS (200)"
+
+          user="$(docker inspect -f '{{.Config.User}}' smoke)"
+          if [ "${user}" != "65532:65532" ]; then
+            echo "::error::the image is not configured to run unprivileged (Config.User=${user})"
+            exit 1
+          fi
+          if [ "$(docker exec smoke id -u)" != "65532" ]; then
+            echo "::error::the process is not running as uid 65532"
+            exit 1
+          fi
+
+          # The default listener is :443, which only works because the binary
+          # carries CAP_NET_BIND_SERVICE. Prove that here rather than assuming.
+          docker rm -f smoke443 >/dev/null 2>&1 || true
+          printf 'password: smoketest\nlegacy-token-access: false\naddr-user: :443\n' > /tmp/rttys443.conf
+          docker run -d --name smoke443 \
+            -v /tmp/rttys443.conf:/etc/rttys.conf:ro \
+            -v /tmp/glkvm-db:/home/database:rw \
+            -e RTTYS_CONF=/etc/rttys.conf \
+            -p 127.0.0.1:18443:443 glkvm-smoke:ci
+          code=000
+          for _ in $(seq 1 30); do
+            code=$(curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:18443/ || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          docker logs smoke443 | tail -5
+          if [ "$code" != "200" ]; then
+            echo "::error::an unprivileged container could not serve :443 (HTTP $code)"
+            exit 1
+          fi
+          echo "unprivileged container bound :443 and served HTTPS (200)"
 
       - name: Scan the built image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
