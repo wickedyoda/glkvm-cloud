@@ -387,7 +387,7 @@ jobs:
           cp -r docker-compose/database/. /tmp/glkvm-db/
           # The image runs as 65532; a database directory the runner created is
           # owned by 1001, so take the same step a deployment takes.
-          chown -R 65532:65532 /tmp/glkvm-db
+          sudo chown -R 65532:65532 /tmp/glkvm-db
           printf 'password: smoketest\nlegacy-token-access: false\naddr-user: :18080\n' > /tmp/rttys.conf
           docker run -d --name smoke \
             -v /tmp/rttys.conf:/etc/rttys.conf:ro \
