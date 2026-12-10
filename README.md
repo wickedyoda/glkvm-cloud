@@ -146,6 +146,14 @@ reference for those, and the TURN relay starts only with `docker compose --profi
 The commands above use the `docker compose` plugin. Installations that have the standalone
 binary run `docker-compose` instead, with identical arguments.
 
+The image runs as the unprivileged user `65532:65532` and carries `CAP_NET_BIND_SERVICE` so it can still listen on `:443`. The database directory is the only host path the container writes, so it must belong to that user:
+
+```bash
+sudo chown -R 65532:65532 ~/glkvm_cloud/database
+```
+
+Without that step the container starts but cannot write its database or the generated certificate, and the platform stays unreachable.
+
 ### Platform Access
 
 The one-line installer prints the platform URL and the admin username and password at the end,
