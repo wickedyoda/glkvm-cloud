@@ -88,7 +88,7 @@ certificate directory from it:
 | --- | --- |
 | `docker-compose.yml` | The `rttys` and `coturn` services, their ports and volumes |
 | `.env.example` | Every setting, for x86_64 — copy to `.env` |
-| `.env.arm64.example` | The same for arm64; differs only in the two image names |
+| `.env.arm64.example` | Kept for the vendor's per-architecture layout; this fork publishes one multi-arch manifest, so it names the same image |
 | `templates/` | `rttys.conf.template` and `turnserver.conf.template`, rendered at every start |
 | `scripts/docker-entrypoint.sh` | Resolves `GLKVM_ACCESS_IP` and renders the template |
 | `database/schema.sql` | Seed schema for an empty database |
@@ -140,7 +140,9 @@ mkdir -p database && sudo chown -R 65532:65532 database
 docker compose up -d
 ```
 
-It carries no LDAP or OIDC settings; the full bundle's compose file and `.env.example` are the
+The image is one multi-arch manifest, published publicly on GHCR, so the same reference serves
+amd64 and arm64 and pulls without authenticating. It carries
+no LDAP or OIDC settings; the full bundle's compose file and `.env.example` are the
 reference for those, and the TURN relay starts only with `docker compose --profile turn up -d`.
 
 The commands above use the `docker compose` plugin. Installations that have the standalone

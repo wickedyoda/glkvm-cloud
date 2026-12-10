@@ -9,7 +9,9 @@ Two files, plus one optional TURN config:
 | `turnserver.conf` | Copy and edit only if you want the TURN relay |
 
 The image is self-contained (`rttys` binary, entrypoint, config template), so a
-deployment only needs these files and a writable `database` directory.
+deployment only needs these files and a writable `database` directory. It is one
+multi-arch manifest (`linux/amd64` and `linux/arm64`) published publicly to GHCR,
+so it pulls anonymously on either architecture.
 
 ## Quick start
 

@@ -1,6 +1,7 @@
 services:
   rttys:
-    image: ${GLKVM_IMAGE:-glzhitong/glkvm-cloud:latest}
+    # Built from this fork by .github/workflows/docker.yml.
+    image: ${GLKVM_IMAGE:-ghcr.io/wickedyoda/glkvm-cloud:latest}
     container_name: glkvm_cloud
     restart: always
     environment:
