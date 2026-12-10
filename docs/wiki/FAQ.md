@@ -38,7 +38,7 @@ sign-in have none of their own.
 
 **Why do my device URLs include `:10443`?**
 The platform is behind a proxy without the forwarded headers it needs, or `SELFHOST_WEBUI_URL`
-is unset. See [Reverse Proxy](Reverse-Proxy).
+is unset. See [Reverse Proxy](Reverse-Proxy.md).
 
 **Why is video black while the terminal works?**
 WebRTC cannot reach the TURN server. 3478 must be open for **both** TCP and UDP, and
@@ -61,7 +61,8 @@ Production, commercial and SaaS hosting need a commercial licence from GL.iNet u
 **Why does `go build` fail with `pattern all:dist`?**
 The UI is not built. Run `make ui` first — the binary embeds `ui/dist`.
 
-**Why is this documentation in a wiki rather than the README?**
-The README answers "how do I install this". The wiki answers "why does it behave this way,
-and what do I do when it does not" — configuration reference, certificate model, onboarding
-handshake, failure modes.
+**Why is the deeper documentation not in the README?**
+The README answers "how do I install this". These pages in `docs/wiki/` answer "why does it
+behave this way, and what do I do when it does not" — configuration reference, certificate
+model, onboarding handshake, failure modes. Keeping them separate stops the README becoming a
+manual nobody reads to the end.

@@ -38,7 +38,7 @@ Two ways to avoid a wildcard:
 
 - Put a reverse proxy in front and switch device access to **path mode**:
   `https://www.example.com/access/<deviceId>/`. One certificate, one DNS record.
-  See [Reverse Proxy](Reverse-Proxy).
+  See [Reverse Proxy](Reverse-Proxy.md).
 - Keep opening devices by IP. Works, warns, and cannot be proxied by path.
 
 ## The deployment CA

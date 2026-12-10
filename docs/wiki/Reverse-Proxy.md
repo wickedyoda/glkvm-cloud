@@ -91,7 +91,7 @@ upload fails with 413 or times out mid-stream.
 `RTTYS_WEBUI_PORT` and `RTTYS_HTTP_PROXY_PORT` serve **plain HTTP**, and Docker publishes them
 past host firewalls. In proxy mode they must not be reachable from the internet: not in the
 cloud security group, and ideally bound to `127.0.0.1` in the compose file. See
-[Ports and Firewall](Ports-and-Firewall).
+[Ports and Firewall](Ports-and-Firewall.md).
 
 ## Order of operations when switching
 

@@ -8,9 +8,10 @@ It is built on [rttys](https://github.com/zhaojh329/rttys), with a Vue 3 web int
 device-facing TLS service, a WebRTC path through a bundled coturn, and optional LDAP or
 OIDC sign-in.
 
-This wiki is the long-form documentation for this repository. It goes beyond the README:
-the full configuration reference, the certificate model, the onboarding handshake, the
-hardening that this fork carries, and the failure modes with their causes.
+This documentation set goes beyond the README: the full configuration reference, the
+certificate model, the onboarding handshake, the hardening this fork carries, and the failure
+modes with their causes. It lives in `docs/wiki/` and is read in the repository; start at the
+[documentation index](README.md) if you are looking for a page not listed below.
 
 > **Scope.** This is the `wickedyoda/glkvm-cloud` fork, tracking `gl-inet/glkvm-cloud` at
 > v3.1.0. Four security fixes and a hardened image live here and have been offered upstream
@@ -31,32 +32,32 @@ hardening that this fork carries, and the failure modes with their causes.
 
 ## Choosing how to read this wiki
 
-**If you are installing it for the first time:** [Installation](Installation) → [Ports and firewall](Ports-and-Firewall) → [Certificates and TLS](TLS-and-Certificates) → [Device onboarding](Device-Onboarding).
+**If you are installing it for the first time:** [Installation](Installation.md) → [Ports and firewall](Ports-and-Firewall.md) → [Certificates and TLS](TLS-and-Certificates.md) → [Device onboarding](Device-Onboarding.md).
 
-**If you are hardening an existing install:** [Security hardening](Security-Hardening) → [Ports and firewall](Ports-and-Firewall) → [Reverse proxy](Reverse-Proxy).
+**If you are hardening an existing install:** [Security hardening](Security-Hardening.md) → [Ports and firewall](Ports-and-Firewall.md) → [Reverse proxy](Reverse-Proxy.md).
 
-**If something is broken:** [Troubleshooting](Troubleshooting) has a symptom-to-cause table; it is the fastest page here.
+**If something is broken:** [Troubleshooting](Troubleshooting.md) has a symptom-to-cause table; it is the fastest page here.
 
-**If you are changing the code:** [Architecture](Architecture) → [Development](Development) → [CI and releases](CI-and-Releases).
+**If you are changing the code:** [Architecture](Architecture.md) → [Development](Development.md) → [CI and releases](CI-and-Releases.md).
 
 ## Pages
 
 | Page | What it covers |
 |---|---|
-| [Installation](Installation) | Requirements, the one-line installer, the manual Docker path, first sign-in, post-install checklist |
-| [Configuration Reference](Configuration-Reference) | Every configuration key and environment variable, with defaults and the reason each exists |
-| [Ports and Firewall](Ports-and-Firewall) | The five ports, which must be public, which must not, and the Docker publishing trap |
-| [Certificates and TLS](TLS-and-Certificates) | The two independent certificate chains, wildcard requirements, renewal |
-| [Reverse Proxy](Reverse-Proxy) | Nginx in front, the required headers, subdomain versus path-based device access |
-| [Device Onboarding](Device-Onboarding) | Access codes versus the legacy script, the mTLS handshake, migration, closing port 5912 |
-| [Authentication](Authentication) | Local sign-in, LDAP, OIDC, roles, session lifetime |
-| [Architecture](Architecture) | Components, data flow, storage layout, what is embedded in the binary |
-| [Security Hardening](Security-Hardening) | The threat model, the four fixes in this fork, the checklist that matters |
-| [Operations](Operations) | Upgrade, backup and restore, restart, logs, health, capacity |
-| [Troubleshooting](Troubleshooting) | Symptom, cause, action — including every failure seen in the field |
-| [Development](Development) | Building from source, the UI build, tests, repository layout |
-| [CI and Releases](CI-and-Releases) | Nightly upstream sync, the gates that must pass, image tags |
-| [FAQ](FAQ) | Short answers to the questions the other pages raise |
+| [Installation](Installation.md) | Requirements, the one-line installer, the manual Docker path, first sign-in, post-install checklist |
+| [Configuration Reference](Configuration-Reference.md) | Every configuration key and environment variable, with defaults and the reason each exists |
+| [Ports and Firewall](Ports-and-Firewall.md) | The five ports, which must be public, which must not, and the Docker publishing trap |
+| [Certificates and TLS](TLS-and-Certificates.md) | The two independent certificate chains, wildcard requirements, renewal |
+| [Reverse Proxy](Reverse-Proxy.md) | Nginx in front, the required headers, subdomain versus path-based device access |
+| [Device Onboarding](Device-Onboarding.md) | Access codes versus the legacy script, the mTLS handshake, migration, closing port 5912 |
+| [Authentication](Authentication.md) | Local sign-in, LDAP, OIDC, roles, session lifetime |
+| [Architecture](Architecture.md) | Components, data flow, storage layout, what is embedded in the binary |
+| [Security Hardening](Security-Hardening.md) | The threat model, the four fixes in this fork, the checklist that matters |
+| [Operations](Operations.md) | Upgrade, backup and restore, restart, logs, health, capacity |
+| [Troubleshooting](Troubleshooting.md) | Symptom, cause, action — including every failure seen in the field |
+| [Development](Development.md) | Building from source, the UI build, tests, repository layout |
+| [CI and Releases](CI-and-Releases.md) | Nightly upstream sync, the gates that must pass, image tags |
+| [FAQ](FAQ.md) | Short answers to the questions the other pages raise |
 
 ## Requirements at a glance
 

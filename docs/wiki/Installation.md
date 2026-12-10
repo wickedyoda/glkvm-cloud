@@ -69,7 +69,7 @@ database or generate its certificate — the platform stays unreachable and the 
 
 Open `https://<server-ip>`. The certificate is self-generated at first start, so the
 browser warns; that is expected until you install a real certificate
-([Certificates and TLS](TLS-and-Certificates)).
+([Certificates and TLS](TLS-and-Certificates.md)).
 
 ## First sign-in
 
@@ -79,7 +79,7 @@ platform rejects anything else at startup). Password: `RTTYS_PASS`.
 ## Post-install checklist
 
 1. **Open only the five ports** — 443/TCP, 10443/TCP, 5912/TCP, 5915/TCP, 3478/TCP+UDP. See
-   [Ports and Firewall](Ports-and-Firewall).
+   [Ports and Firewall](Ports-and-Firewall.md).
 2. **Back up `database/`** before adding devices. It holds `pki/`, the CA that every
    access-code device trusts; losing it means every device must re-join.
 3. **Set `GLKVM_ACCESS_IP` explicitly** on an internal network, or access codes will carry

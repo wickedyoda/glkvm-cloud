@@ -1,54 +1,33 @@
-# Wiki source
+# GLKVM Cloud — documentation
 
-These files are the source of truth for the GLKVM Cloud wiki. The rendered wiki lives at
-<https://github.com/wickedyoda/glkvm-cloud/wiki>.
+Long-form documentation for this repository, beyond the README's installation walk-through.
+These pages are read here in the repository; the GitHub wiki is not used.
 
-Edit the Markdown here, in a pull request, and then publish it — do not edit the wiki in the
-browser, or the two copies diverge and nobody knows which one is current.
-
-## Page order
-
-| File | Purpose |
+| Page | What it covers |
 |---|---|
-| `Home.md` | Landing page and index |
-| `Installation.md` | Requirements, installer, manual Docker path |
-| `Configuration-Reference.md` | Every configuration key and environment variable |
-| `Ports-and-Firewall.md` | The five ports, exposure rules, the Docker publishing trap |
-| `TLS-and-Certificates.md` | Web certificate versus deployment CA |
-| `Reverse-Proxy.md` | Nginx, required headers, path-based device access |
-| `Device-Onboarding.md` | Access codes, the legacy script, the handshake |
-| `Authentication.md` | Local, LDAP, OIDC, roles, sessions |
-| `Architecture.md` | Components, data flow, storage, startup sequence |
-| `Security-Hardening.md` | Threat model, the four fixes, the checklist |
-| `Operations.md` | Upgrade, backup, restore, logs, capacity |
-| `Troubleshooting.md` | Symptom, cause, action |
-| `Development.md` | Building, tests, layout |
-| `CI-and-Releases.md` | Gates, image tags, nightly sync |
-| `FAQ.md` | Short answers |
-| `_Sidebar.md`, `_Footer.md` | Wiki chrome |
-
-## Publishing
-
-GitHub creates a wiki's git repository only when the first page is saved in the web UI. That
-is a one-time manual step per repository:
-
-1. Open <https://github.com/wickedyoda/glkvm-cloud/wiki> and click **Create the first page**.
-2. Save it with any content — it is about to be overwritten.
-3. Then publish this directory:
-
-```bash
-git clone https://github.com/wickedyoda/glkvm-cloud.wiki.git
-cp docs/wiki/*.md glkvm-cloud.wiki/
-rm glkvm-cloud.wiki/README.md        # this file is repository documentation, not a page
-cd glkvm-cloud.wiki
-git add . && git commit -m "docs: publish the wiki from docs/wiki" && git push
-```
-
-`_Sidebar.md` and `_Footer.md` are picked up automatically and render on every page.
+| [Home](Home.md) | Overview, feature map, requirements, licence — the entry point |
+| [Installation](Installation.md) | Requirements, one-line installer, manual Docker path, first sign-in, post-install checklist |
+| [Configuration Reference](Configuration-Reference.md) | Every configuration key and environment variable, with defaults |
+| [Ports and Firewall](Ports-and-Firewall.md) | The five ports, exposure rules, the Docker publishing trap |
+| [Certificates and TLS](TLS-and-Certificates.md) | The two independent certificate chains, wildcards, renewal |
+| [Reverse Proxy](Reverse-Proxy.md) | Nginx in front, required headers, subdomain versus path-based device access |
+| [Device Onboarding](Device-Onboarding.md) | Access codes versus the legacy script, the mTLS handshake, migration |
+| [Authentication](Authentication.md) | Local sign-in, LDAP, OIDC, roles, session lifetime |
+| [Architecture](Architecture.md) | Components, data flow, storage layout, startup sequence |
+| [Security Hardening](Security-Hardening.md) | Threat model, the four fixes carried here, the priority checklist |
+| [Operations](Operations.md) | Upgrade, backup and restore, restart, logs, capacity, moving hosts |
+| [Troubleshooting](Troubleshooting.md) | Symptom, cause, action — quoting the real error strings |
+| [Development](Development.md) | Building from source, the embedded UI, tests, repository layout |
+| [CI and Releases](CI-and-Releases.md) | The gates that must pass, image tags, the nightly upstream sync |
+| [FAQ](FAQ.md) | Short answers to the questions the other pages raise |
 
 ## House rules
 
 - Every claim must be checkable against the code or a real deployment. Where a behaviour is a
-  change made in this fork rather than upstream, say so on the page.
-- Never put a secret, token, password or connection string in a page. Render it `[REDACTED]`.
-- Keep the page name and the `_Sidebar.md` link in step when adding a page.
+  change made in this fork rather than upstream, the page says so — the four security fixes are
+  described as fork changes and linked to
+  [gl-inet/glkvm-cloud#54](https://github.com/gl-inet/glkvm-cloud/pull/54).
+- Never put a secret, token, password or connection string on a page. Render it `[REDACTED]`.
+- Links between pages use relative paths (`Installation.md`), so the pages render correctly in
+  the repository's file view. Keep the filenames in PascalCase and this index in step when
+  adding a page.

@@ -1,1 +1,0 @@
-GLKVM Cloud wiki · maintained in the [`wickedyoda/glkvm-cloud`](https://github.com/wickedyoda/glkvm-cloud) fork, tracking upstream v3.1.0 · security fixes offered upstream as [#54](https://github.com/gl-inet/glkvm-cloud/pull/54)
