@@ -1,8 +1,9 @@
 # Installation
 
-Two supported paths: the one-line installer (x86_64, recommended) and a manual Docker
-Compose deployment (x86_64 and arm64). Both end in the same place — a web UI on `:443`, a
-coturn for WebRTC, and a database directory holding both the SQLite database and the
+Three paths: the one-line installer (x86_64, recommended), a manual Docker Compose deployment
+from the full bundle in `docker-compose/` (x86_64 and arm64), and a two-file minimal bundle in
+`examples/` for the image built from this fork. All three end in the same place — a web UI on
+`:443`, a coturn for WebRTC, and a database directory holding both the SQLite database and the
 platform's own certificate authority.
 
 ## Before you start
@@ -102,6 +103,24 @@ docker compose logs --tail=50 rttys coturn
 Both services should show `Up`. `docker compose ps` reporting `restarting` is almost always
 a missing required variable, a port already bound, or a database directory that is not
 writable by 65532.
+
+## Path C — minimal bundle
+
+`examples/` is a two-file deployment for the image built from this fork. The image carries the
+entrypoint, the configuration template and the schema, so nothing else from the repository is
+needed and nothing is mounted from the host except the database directory.
+
+```bash
+mkdir -p glkvm && cd glkvm
+cp <repo>/examples/docker-compose.yml <repo>/examples/.env.example .
+mv .env.example .env            # then set RTTYS_PASS
+mkdir -p database && sudo chown -R 65532:65532 database
+docker compose up -d
+```
+
+It passes only the variables listed in `examples/.env.example` — LDAP and OIDC are not among
+them, so take the environment block from `docker-compose/docker-compose.yml` if you need
+directory sign-in. The TURN relay is a compose profile: `docker compose --profile turn up -d`.
 
 ## Where things live
 

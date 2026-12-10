@@ -63,7 +63,7 @@ No other application on the server may use these ports, or the platform may fail
 
 ### Installation
 
-There are two ways to install GLKVM Cloud.
+There are three ways to install GLKVM Cloud.
 
 #### A) One-line installer (recommended, x86_64/amd64)
 
@@ -79,19 +79,77 @@ The installer puts everything in `glkvm_cloud` under the current directory, for 
 
 #### B) Docker manual install
 
-For x86_64 (amd64) and arm64 (AArch64). See [`docker-compose/README.md`](docker-compose/README.md).
+For x86_64 (amd64) and arm64 (AArch64). The full guide is
+[`docker-compose/README.md`](docker-compose/README.md); this is the short form. The files in
+that directory belong together — the compose file mounts the template, the entrypoint and the
+certificate directory from it:
 
-The image runs as the unprivileged user `65532:65532` and carries `CAP_NET_BIND_SERVICE` so it can still listen on `:443`. The database directory is the only host path the container writes, so it must belong to that user:
+| File | Purpose |
+| --- | --- |
+| `docker-compose.yml` | The `rttys` and `coturn` services, their ports and volumes |
+| `.env.example` | Every setting, for x86_64 — copy to `.env` |
+| `.env.arm64.example` | The same for arm64; differs only in the two image names |
+| `templates/` | `rttys.conf.template` and `turnserver.conf.template`, rendered at every start |
+| `scripts/docker-entrypoint.sh` | Resolves `GLKVM_ACCESS_IP` and renders the template |
+| `database/schema.sql` | Seed schema for an empty database |
+| `certificate/` | Mount point for `glkvm.cer` and `glkvm.key` |
+| `nginx-reverse-proxy-example.conf` | Proxy configuration, if TLS terminates in front |
 
 ```bash
-sudo chown -R 65532:65532 ~/glkvm_cloud/database
+git clone https://github.com/gl-inet/glkvm-cloud.git
+cd glkvm-cloud/docker-compose
+
+cp .env.example .env            # arm64: cp .env.arm64.example .env
+$EDITOR .env                    # see the required values below
+
+sudo mkdir -p database
+sudo chown -R 65532:65532 database   # the container runs unprivileged
+docker compose up -d
 ```
 
-Without that step the container starts but cannot write its database or the generated certificate, and the platform stays unreachable.
+These settings have no default, and an empty one stops the platform or coturn:
+
+| Setting | Needed |
+| --- | --- |
+| `RTTYS_PASS` | Admin password. Without it the platform exits with `password is not set` |
+| `TURN_USER`, `TURN_PASS` | coturn credentials. Without them devices get no TURN server, and remote control depends on a direct connection that symmetric NAT will not allow |
+| `RTTYS_TOKEN` | Only while `RTTYS_LEGACY_TOKEN_ACCESS=true`; the platform refuses to start with legacy access on and no token |
+
+Generate them rather than inventing them: `openssl rand -hex 16`. The platform warns at startup
+while `.env` still holds a value an older bundle published as an example — `StrongP@ssw0rd`,
+`DeviceTokenYouCanChangeMe`, `AnotherS3cret`.
+
+The image runs as the unprivileged user `65532:65532` and carries `CAP_NET_BIND_SERVICE` so it
+can still listen on `:443`. The database directory is the only host path the container writes,
+so it must belong to that user — that is the `chown` in the block above. Without it the
+container starts but cannot write its database or the generated certificate, and the platform
+stays unreachable.
+
+#### C) Minimal bundle
+
+[`examples/`](examples/README.md) is a two-file deployment that needs nothing else from the
+repository: the image carries the entrypoint, the configuration template and the schema, and
+renders its configuration from the environment at every start. It uses the image built from
+this fork (`ghcr.io/wickedyoda/glkvm-cloud`) rather than the vendor image.
+
+```bash
+mkdir -p glkvm && cd glkvm
+cp <this repo>/examples/docker-compose.yml <this repo>/examples/.env.example .
+mv .env.example .env            # then set RTTYS_PASS
+mkdir -p database && sudo chown -R 65532:65532 database
+docker compose up -d
+```
+
+It carries no LDAP or OIDC settings; the full bundle's compose file and `.env.example` are the
+reference for those, and the TURN relay starts only with `docker compose --profile turn up -d`.
+
+The commands above use the `docker compose` plugin. Installations that have the standalone
+binary run `docker-compose` instead, with identical arguments.
 
 ### Platform Access
 
-When the installation completes, the installer prints the platform URL and the admin username and password, for example:
+The one-line installer prints the platform URL and the admin username and password at the end,
+for example:
 
 ```text
    🌐 You can now access the GLKVM Cloud platform at:
@@ -106,7 +164,14 @@ When the installation completes, the installer prints the platform URL and the a
 
 Opening the platform by IP address triggers a browser certificate warning. To remove it, use your own domain and certificate, see [Use Your Own Domain and SSL Certificate](#use-your-own-domain-and-ssl-certificate-optional).
 
-If the page does not open, check that both services are running with `cd ~/glkvm_cloud && docker-compose ps`. If one keeps restarting, `docker-compose logs rttys coturn` shows why.
+The manual installs in B and C print no credentials: you set `RTTYS_PASS` in `.env`, and that
+is the admin password. A container that exits instead of starting says why in
+`docker compose logs rttys` — most often a required setting left empty, a port already in use,
+or a database directory not owned by 65532.
+
+If the page does not open, check that both services are running with
+`cd ~/glkvm_cloud && docker compose ps`. If one keeps restarting, `docker compose logs rttys
+coturn` shows why.
 
 On an internal network, set `GLKVM_ACCESS_IP` in `~/glkvm_cloud/.env` to the server's internal IP address and [restart the services](#restart-the-services). Otherwise the platform uses its public IP, which devices on the internal network may not reach.
 
@@ -147,11 +212,12 @@ Upgrade the deployment files together with the image. Changing only the image ta
 5. Get the new image and restart:
 
    ```bash
-   docker-compose pull    # or: curl -fsSLO https://kvm-cloud.gl-inet.com/selfhost/glkvmcloud.tar && docker load -i glkvmcloud.tar
-   docker-compose down && docker-compose up -d
+   docker compose pull    # or: curl -fsSLO https://kvm-cloud.gl-inet.com/selfhost/glkvmcloud.tar && docker load -i glkvmcloud.tar
+   docker compose down && docker compose up -d
    ```
 
-   With the Docker CLI plugin, use `docker compose` instead of `docker-compose`.
+   On installations that have the standalone binary, use `docker-compose` instead; the
+   arguments are identical.
 
 The `.env` kept from an older release doesn't get the settings added in v3.0: `DEVICE_ACCESS_HOST`, `RTTYS_DEVICE_MTLS_PORT`, `RTTYS_LEGACY_TOKEN_ACCESS` and `OIDC_PRIMARY_LOGIN`. They take their defaults. To change one, add its line to `.env`.
 
@@ -174,7 +240,7 @@ The device checks the cloud with the CA in the access code, and the cloud checks
 
 ### Devices on Old Firmware
 
-Firmware below v1.11.0 cannot use access codes. Add such GL KVM devices with a script instead. They connect on port 5912, which is open while `RTTYS_LEGACY_TOKEN_ACCESS` is `true` (the default).
+Firmware below v1.11.0 cannot use access codes. Add such GL KVM devices with a script instead. They connect on port 5912, which is open while `RTTYS_LEGACY_TOKEN_ACCESS` is `true` — the default in the full bundle's `.env.example`; the minimal bundle in `examples/` ships it off.
 
 1. Turn GL.iNet Cloud off on the device. A device added this way cannot use both.
 2. On the platform's Devices page, click **Add Device**, switch to the **Script** tab and copy the script.
@@ -240,7 +306,7 @@ After changing the certificate or `.env`, restart GLKVM Cloud:
 
 ```bash
 cd ~/glkvm_cloud
-docker-compose down && docker-compose up -d
+docker compose down && docker compose up -d
 ```
 
-With the Docker CLI plugin, use `docker compose` instead of `docker-compose`. Then open the platform at `https://www.your-domain.com`.
+Then open the platform at `https://www.your-domain.com`.
