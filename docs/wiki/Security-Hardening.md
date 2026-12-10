@@ -78,7 +78,7 @@ a `HEALTHCHECK` that reads the listen address from the rendered configuration.
 8. **Review who is `admin`.** The role can add devices and reach every one of them;
    operators see only their groups.
 9. **Patch.** Watch the repository's Dependabot and code-scanning tabs — this fork runs both,
-   plus `govulncheck`, Trivy, OSV and secret scanning in CI. See [CI and Releases](CI-and-Releases).
+   plus `govulncheck`, Trivy, OSV and secret scanning in CI. See [CI and Releases](CI-and-Releases.md).
 
 ## What this platform does *not* give you
 

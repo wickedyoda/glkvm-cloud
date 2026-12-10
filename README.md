@@ -13,6 +13,13 @@ Self-Deployed Lightweight Cloud (GLKVM Cloud) lets individuals and small busines
 - **LDAP and OIDC Sign-in** - Sign in with your company directory or identity provider
 - **Deployment** - On an internal network or the internet, on x86_64 or arm64
 
+## Documentation
+
+Detailed guides live in [`docs/wiki/`](docs/wiki/README.md): the configuration reference, the
+two certificate chains, reverse proxy and path-based device access, device onboarding,
+authentication, architecture, security hardening, operations, and a troubleshooting table that
+quotes the actual error strings.
+
 ## Self-Hosting Guide
 
 The following operating systems have been tested:

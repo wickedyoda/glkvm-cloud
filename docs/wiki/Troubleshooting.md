@@ -21,7 +21,7 @@ installs; the error strings are quoted exactly so they can be searched.
 | Observation | Cause | Action |
 |---|---|---|
 | `docker compose ps` shows `restarting` | See the table above; almost always a missing required variable | `docker compose logs rttys` |
-| Browser warns about the certificate | Self-generated certificate | Expected; install a real one ([Certificates and TLS](TLS-and-Certificates)) |
+| Browser warns about the certificate | Self-generated certificate | Expected; install a real one ([Certificates and TLS](TLS-and-Certificates.md)) |
 | Reachable on the LAN, not from the internet | 443 not open in the cloud security group, or the DNS record is wrong | `nmap -Pn -p 443 <server>` from outside |
 | Login page loops back to `/login` | Cookies rejected — proxy terminates TLS but `X-Forwarded-Proto` is missing, or the browser is on HTTP | Add the header; check for a `Secure` cookie on an HTTPS page |
 | 502 from the proxy | Proxy points at the wrong port, or the platform is on 1443 and `SELFHOST_WEBUI_URL` is unset | `curl -I http://127.0.0.1:1443` on the host |
@@ -42,7 +42,7 @@ installs; the error strings are quoted exactly so they can be searched.
 | Observation | Cause | Action |
 |---|---|---|
 | Terminal works, video is black or spins | WebRTC cannot reach the TURN server on 3478/UDP | Open 3478 TCP **and** UDP; confirm `GLKVM_ACCESS_IP` is correct |
-| Device URL contains `:10443` | Forwarded headers missing behind a proxy, or `SELFHOST_WEBUI_URL` unset | See [Reverse Proxy](Reverse-Proxy) |
+| Device URL contains `:10443` | Forwarded headers missing behind a proxy, or `SELFHOST_WEBUI_URL` unset | See [Reverse Proxy](Reverse-Proxy.md) |
 | Video quality collapses on mobile networks | Relay path, limited uplink | Expected on symmetric NAT; bandwidth is the constraint |
 | Virtual media upload fails with 413 | Proxy body-size limit and buffering | `client_max_body_size 8g`, `proxy_request_buffering off` |
 
