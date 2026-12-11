@@ -39,6 +39,8 @@ services:
       LDAP_ALLOWED_USERS: ${LDAP_ALLOWED_USERS:-}
       LDAP_ADMIN_GROUP: ${LDAP_ADMIN_GROUP:-}
       LDAP_ADMIN_USERS: ${LDAP_ADMIN_USERS:-}
+      # The LDAP server's TLS certificate is verified; true skips that check.
+      GLKVM_LDAP_INSECURE_SKIP_VERIFY: ${GLKVM_LDAP_INSECURE_SKIP_VERIFY:-false}
 
       # ---- OIDC Authentication ----
       OIDC_ENABLED: ${OIDC_ENABLED:-false}
@@ -57,6 +59,8 @@ services:
       OIDC_ALLOWED_GROUPS: ${OIDC_ALLOWED_GROUPS:-}
       OIDC_ADMIN_GROUP: ${OIDC_ADMIN_GROUP:-}
       OIDC_ADMIN_USERS: ${OIDC_ADMIN_USERS:-}
+      # Only emails the IdP verified match the lists above; true trusts any.
+      GLKVM_OIDC_TRUST_UNVERIFIED_EMAIL: ${GLKVM_OIDC_TRUST_UNVERIFIED_EMAIL:-false}
 
       # ---- Selfhost WebUI URL ----
       SELFHOST_WEBUI_URL: ${SELFHOST_WEBUI_URL:-}
