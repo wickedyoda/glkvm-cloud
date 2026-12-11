@@ -64,7 +64,8 @@ You need Docker and Docker Compose 1.27 or later, or the `docker compose` plugin
    - `LDAP_ENABLED`: set to `true` to enable LDAP authentication (default: `false`)
    - `LDAP_SERVER`: LDAP server hostname or IP address
    - `LDAP_PORT`: LDAP server port (default: `389`, for TLS use `636`)
-   - `LDAP_USE_TLS`: set to `true` to enable TLS encryption (default: `false`)
+   - `LDAP_USE_TLS`: set to `true` to enable TLS encryption (default: `false`). The server certificate must be valid for `LDAP_SERVER`: a self-signed certificate, or an IP address the certificate does not list, makes LDAP login fail
+   - `GLKVM_LDAP_INSECURE_SKIP_VERIFY`: set to `true` to skip that certificate check, for a self-signed certificate only (default: `false`)
    - `LDAP_BIND_DN`: service account distinguished name
    - `LDAP_BIND_PASSWORD`: service account password
    - `LDAP_BASE_DN`: search base for user queries
@@ -87,12 +88,13 @@ You need Docker and Docker Compose 1.27 or later, or the `docker compose` plugin
       Any domain, but the path must be `/auth/oidc/callback`
       Example: `https://your-domain.example.com/auth/oidc/callback`
    - `OIDC_SCOPES`: space-separated list of requested scopes (default: `"openid profile email"`)
-   - `OIDC_ALLOWED_USERS`: comma-separated list of allowed emails or domains (optional)
+   - `OIDC_ALLOWED_USERS`: comma-separated list of allowed emails or domains (optional). Only an email the IdP verified (`email_verified`) counts
       Example: `user@example.com,@example.com`
    - `OIDC_ALLOWED_SUBS`: comma-separated list of allowed OIDC subject (`sub`) IDs (optional)
-   - `OIDC_ALLOWED_USERNAMES`: comma-separated list of allowed usernames (`preferred_username` or `name`) (optional)
+   - `OIDC_ALLOWED_USERNAMES`: comma-separated list of allowed usernames (`preferred_username`) (optional)
    - `OIDC_ALLOWED_GROUPS`: comma-separated list of allowed OIDC groups (optional)
-   - `OIDC_ADMIN_GROUP` / `OIDC_ADMIN_USERS`: comma-separated groups, and users matched by `preferred_username` or email, that get the admin role (optional). Other OIDC users get the Operator role
+   - `OIDC_ADMIN_GROUP` / `OIDC_ADMIN_USERS`: comma-separated groups, and emails the IdP verified, that get the admin role (optional). Usernames do not count. Other OIDC users get the Operator role
+   - `GLKVM_OIDC_TRUST_UNVERIFIED_EMAIL`: set to `true` to match emails the IdP did not verify, for an IdP that never sends `email_verified`, such as Microsoft Entra ID (default: `false`). Only set it if users cannot change their own email at the IdP: otherwise anyone can claim an allowed or admin address
 
    All configuration is done in `.env`: you don't need to modify `docker-compose.yml`, templates or scripts.
 
