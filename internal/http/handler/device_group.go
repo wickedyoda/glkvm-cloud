@@ -12,12 +12,13 @@ import (
 )
 
 type DeviceGroupHandler struct {
-	groupRepo     *sqlite.GroupRepo
-	relationsRepo *sqlite.RelationsRepo
+	groupRepo            *sqlite.GroupRepo
+	relationsRepo        *sqlite.RelationsRepo
+	reconcileAllSessions func()
 }
 
-func NewDeviceGroupHandler(groupRepo *sqlite.GroupRepo, relationsRepo *sqlite.RelationsRepo) *DeviceGroupHandler {
-	return &DeviceGroupHandler{groupRepo: groupRepo, relationsRepo: relationsRepo}
+func NewDeviceGroupHandler(groupRepo *sqlite.GroupRepo, relationsRepo *sqlite.RelationsRepo, reconcileAllSessions func()) *DeviceGroupHandler {
+	return &DeviceGroupHandler{groupRepo: groupRepo, relationsRepo: relationsRepo, reconcileAllSessions: reconcileAllSessions}
 }
 
 // GET /api/device-groups
@@ -101,6 +102,9 @@ func (h *DeviceGroupHandler) Create(c *gin.Context) {
 			dto.Write(c, dto.Err(traceID, dto.CodeInternalError, "Internal error", map[string]any{"detail": err.Error()}))
 			return
 		}
+		if len(req.DeviceIDs) > 0 && h.reconcileAllSessions != nil {
+			h.reconcileAllSessions()
+		}
 	}
 
 	dto.Write(c, dto.Ok(traceID, dto.CreateDeviceGroupResp{ID: id}))
@@ -136,6 +140,9 @@ func (h *DeviceGroupHandler) Update(c *gin.Context) {
 			return
 		}
 	}
+	if h.reconcileAllSessions != nil {
+		h.reconcileAllSessions()
+	}
 
 	dto.Write(c, dto.Ok(traceID, struct{}{}))
 }
@@ -152,6 +159,9 @@ func (h *DeviceGroupHandler) Delete(c *gin.Context) {
 	if err := h.groupRepo.DeleteDeviceGroup(c.Request.Context(), id); err != nil {
 		dto.Write(c, dto.Err(traceID, dto.CodeInternalError, "Internal error", nil))
 		return
+	}
+	if h.reconcileAllSessions != nil {
+		h.reconcileAllSessions()
 	}
 	dto.Write(c, dto.Ok(traceID, dto.DeleteDeviceGroupResp{}))
 }
@@ -181,6 +191,9 @@ func (h *DeviceGroupHandler) AddDevices(c *gin.Context) {
 		dto.Write(c, dto.Err(traceID, dto.CodeInternalError, "Internal error", map[string]any{"detail": err.Error()}))
 		return
 	}
+	if h.reconcileAllSessions != nil {
+		h.reconcileAllSessions()
+	}
 
 	dto.Write(c, dto.Ok(traceID, struct{}{}))
 }
@@ -209,6 +222,9 @@ func (h *DeviceGroupHandler) RemoveDevices(c *gin.Context) {
 	if err := h.relationsRepo.RemoveDevicesFromGroup(c.Request.Context(), id, req.DeviceIDs); err != nil {
 		dto.Write(c, dto.Err(traceID, dto.CodeInternalError, "Internal error", map[string]any{"detail": err.Error()}))
 		return
+	}
+	if h.reconcileAllSessions != nil {
+		h.reconcileAllSessions()
 	}
 
 	dto.Write(c, dto.Ok(traceID, struct{}{}))
